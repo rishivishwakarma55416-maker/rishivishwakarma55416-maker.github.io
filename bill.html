@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Bill Maker</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;max-width:30rem;margin:auto;padding:1rem;background:#fff;color:#17223b}
+h1{color:#17316e;margin:.5rem 0}
+input,button{font:inherit;padding:.6rem;border:1px solid #aab;border-radius:.4rem;box-sizing:border-box;width:100%;margin:.25rem 0}
+button{background:#17316e;color:#fff;border:0;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:1rem 0}
+th,td{border-bottom:1px solid #ccd;padding:.4rem;text-align:right}
+th:first-child,td:first-child{text-align:left}
+td button{width:auto;background:#b3261e;padding:.1rem .5rem}
+#total{text-align:right;font-size:1.4rem;font-weight:700}
+@media print{input,button{display:none}#shop{display:block;border:0;font-weight:700}}
+</style>
+</head>
+<body>
+<h1>Shop Bill Maker</h1>
+<input id="shop" placeholder="Dukaan ka naam">
+<p id="date"></p>
+
+<input id="item" placeholder="Item ka naam">
+<input id="qty" type="number" min="0" step="any" placeholder="Quantity">
+<input id="rate" type="number" min="0" step="any" placeholder="Rate (₹)">
+<button id="add">Item jodo</button>
+
+<table>
+  <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="total">Total: ₹0.00</p>
+<button id="print">Bill print / PDF</button>
+
+<script>
+const $ = id => document.getElementById(id);
+let items = [];
+$("date").textContent = "Date: " + new Date().toLocaleDateString("en-IN");
+
+function show() {
+  $("rows").innerHTML = "";
+  let total = 0;
+  items.forEach((it, i) => {
+    const row = $("rows").insertRow();
+    const amount = it.qty * it.rate;
+    total += amount;
+    [it.name, it.qty, it.rate, amount.toFixed(2)].forEach(v => row.insertCell().textContent = v);
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.onclick = () => { items.splice(i, 1); show(); };
+    row.insertCell().appendChild(del);
+  });
+  $("total").textContent = "Total: ₹" + total.toFixed(2);
+}
+
+$("add").onclick = () => {
+  const name = $("item").value.trim();
+  const qty = Number($("qty").value);
+  const rate = Number($("rate").value);
+  if (!name || qty <= 0 || rate <= 0) {
+    alert("Item, quantity aur rate sahi bharo");
+    return;
+  }
+  items.push({ name, qty, rate });
+  $("item").value = $("qty").value = $("rate").value = "";
+  show();
+};
+
+$("print").onclick = () => window.print();
+</script>
+</body>
+</html>
